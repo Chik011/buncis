@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "888273081322",
+    "project_id": "buncis-8c338",
+    "storage_bucket": "buncis-8c338.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:888273081322:android:14e5a37bfd285360a99893",
+        "android_client_info": {
+          "package_name": "com.chiko0085.buncis"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCoM6RWHf8BOrQChasKJaSBLH6POtCBDgU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
