@@ -5,10 +5,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.chiko0085.buncis.ui.theme.BuncisTheme
 import com.google.firebase.auth.FirebaseAuth
 
@@ -28,13 +29,19 @@ class MainActivity : ComponentActivity() {
 fun AppNavigation() {
     val navController = rememberNavController()
     val auth = FirebaseAuth.getInstance()
-    val startDestination = if (auth.currentUser != null) "main" else "login"
+    val startDestination = if (auth.currentUser != null) {
+        val email = auth.currentUser?.email ?: ""
+        val username = email.substringBefore("@")
+        "main/$username"
+    } else {
+        "login"
+    }
 
     NavHost(navController = navController, startDestination = startDestination) {
         composable("login") {
             LoginScreen(
-                onLoginSuccess = { _ ->
-                    navController.navigate("main") {
+                onLoginSuccess = { username ->
+                    navController.navigate("main/$username") {
                         popUpTo("login") { inclusive = true }
                     }
                 },
@@ -55,13 +62,16 @@ fun AppNavigation() {
                 }
             )
         }
-        composable("main") {
-            val username = auth.currentUser?.email?.substringBefore("@") ?: "User"
+        composable(
+            route = "main/{username}",
+            arguments = listOf(navArgument("username") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val username = backStackEntry.arguments?.getString("username") ?: "User"
             MainScreen(
                 username = username,
                 onLogout = {
                     navController.navigate("login") {
-                        popUpTo("main") { inclusive = true }
+                        popUpTo("main/{username}") { inclusive = true }
                     }
                 }
             )
