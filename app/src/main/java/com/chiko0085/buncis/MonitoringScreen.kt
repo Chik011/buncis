@@ -117,7 +117,7 @@ fun MonitoringScreen(user: User) {
     }
 }
 
-@Composable
+@Composable 
 fun MultiMonitoringItem(data: MonitoringData, onClickDetail: () -> Unit) {
     val moistureColor = if (data.moisture < 40.0) Color(0xFFD32F2F) else if (data.moisture > 85.0) Color(0xFFFFA000) else Color(0xFF00C853)
     

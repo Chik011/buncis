@@ -16,6 +16,10 @@ import com.google.firebase.auth.FirebaseAuth
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        
+        // Initialize Cloudinary
+        CloudinaryHelper.init(this)
+
         enableEdgeToEdge()
         setContent {
             BuncisTheme {

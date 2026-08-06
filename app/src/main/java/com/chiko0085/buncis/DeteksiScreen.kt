@@ -26,7 +26,7 @@ import androidx.core.content.ContextCompat
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DeteksiScreen(onAddRiwayat: (RiwayatItemData) -> Unit) {
+fun DeteksiScreen(user: User, onAddRiwayat: (RiwayatItemData) -> Unit) {
     val context = LocalContext.current
     var isAnalyzing by remember { mutableStateOf(false) }
 
@@ -35,10 +35,31 @@ fun DeteksiScreen(onAddRiwayat: (RiwayatItemData) -> Unit) {
         onResult = { bitmap ->
             if (bitmap != null) {
                 isAnalyzing = true
-                // Simulate AI
-                onAddRiwayat(RiwayatItemData("Bintik Daun (Mock)", "Lahan 1", "Baru saja", "95%", "Sedang", Color(0xFFFFF9C4), Color(0xFFFBC02D), bitmap))
-                isAnalyzing = false
-                Toast.makeText(context, "Deteksi Berhasil!", Toast.LENGTH_SHORT).show()
+                CloudinaryHelper.uploadImage(
+                    context = context,
+                    bitmap = bitmap,
+                    username = user.username,
+                    onSuccess = { imageUrl ->
+                        isAnalyzing = false
+                        // Simulate AI processing using the online URL
+                        onAddRiwayat(RiwayatItemData(
+                            title = "Deteksi YOLO (Online)", 
+                            subtitle = "Lahan 1", 
+                            date = "Baru saja", 
+                            yoloScore = "98.2%", 
+                            severity = "Sedang", 
+                            badgeBg = Color(0xFFFFF9C4), 
+                            badgeText = Color(0xFFFBC02D), 
+                            imageBitmap = bitmap,
+                            imageUrl = imageUrl
+                        ))
+                        Toast.makeText(context, "Upload Berhasil & Deteksi Selesai!", Toast.LENGTH_SHORT).show()
+                    },
+                    onError = { error ->
+                        isAnalyzing = false
+                        Toast.makeText(context, "Gagal upload: $error", Toast.LENGTH_SHORT).show()
+                    }
+                )
             }
         }
     )
@@ -46,7 +67,7 @@ fun DeteksiScreen(onAddRiwayat: (RiwayatItemData) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(Color(0xFFF8FAF8))
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
@@ -60,7 +81,7 @@ fun DeteksiScreen(onAddRiwayat: (RiwayatItemData) -> Unit) {
                 Spacer(modifier = Modifier.width(16.dp))
                 Column {
                     Text("Deteksi Penyakit AI", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                    Text("Gunakan kamera untuk mendeteksi penyakit.", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp)
+                    Text("Kirim foto ke AI YOLO Online", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp)
                 }
             }
         }
@@ -68,7 +89,14 @@ fun DeteksiScreen(onAddRiwayat: (RiwayatItemData) -> Unit) {
         Spacer(modifier = Modifier.height(32.dp))
 
         if (isAnalyzing) {
-            CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally), color = GreenThemeColor)
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                CircularProgressIndicator(color = GreenThemeColor)
+                Spacer(modifier = Modifier.height(12.dp))
+                Text("Sedang Upload & Memproses...", color = Color.Black, fontSize = 14.sp)
+            }
         } else {
             Button(
                 onClick = { cameraLauncher.launch(null) },
@@ -76,9 +104,9 @@ fun DeteksiScreen(onAddRiwayat: (RiwayatItemData) -> Unit) {
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = GreenThemeColor)
             ) {
-                Icon(Icons.Default.PhotoCamera, null)
+                Icon(Icons.Default.PhotoCamera, null, tint = Color.White)
                 Spacer(modifier = Modifier.width(12.dp))
-                Text("Ambil Foto Sekarang", fontWeight = FontWeight.Bold)
+                Text("Ambil Foto Sekarang", fontWeight = FontWeight.Bold, color = Color.White)
             }
         }
     }

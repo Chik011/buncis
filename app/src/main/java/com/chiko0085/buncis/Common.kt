@@ -52,7 +52,8 @@ data class RiwayatItemData(
     val severity: String,
     val badgeBg: Color,
     val badgeText: Color,
-    val imageBitmap: android.graphics.Bitmap? = null
+    val imageBitmap: android.graphics.Bitmap? = null,
+    val imageUrl: String? = null
 )
 
 fun showRegistrationNotification(context: Context, username: String) {

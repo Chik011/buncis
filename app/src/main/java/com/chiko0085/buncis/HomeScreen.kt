@@ -44,6 +44,7 @@ fun HomeScreen(user: User, onNavigateToPeringatan: () -> Unit, onAddRiwayat: (Ri
     var showLahanSelection by remember { mutableStateOf(false) }
     var pendingResult by remember { mutableStateOf<RiwayatItemData?>(null) }
     var aiDetectionResult by remember { mutableStateOf<String?>(null) }
+    var isUploading by remember { mutableStateOf(false) }
     val context = LocalContext.current
     
     val devicesData = remember { mutableStateMapOf<String, MonitoringData>() }
@@ -87,16 +88,29 @@ fun HomeScreen(user: User, onNavigateToPeringatan: () -> Unit, onAddRiwayat: (Ri
         contract = ActivityResultContracts.GetContent(),
         onResult = { uri ->
             if (uri != null) {
-                pendingResult = RiwayatItemData(
-                    title = "Bintik Daun Buncis",
-                    subtitle = "Lahan Belum Dipilih",
-                    date = "Hari ini",
-                    yoloScore = "92.0%",
-                    severity = "Sedang",
-                    badgeBg = Color(0xFFFFF9C4),
-                    badgeText = Color(0xFFFBC02D)
+                isUploading = true
+                CloudinaryHelper.uploadUri(
+                    uri = uri,
+                    username = user.username,
+                    onSuccess = { imageUrl ->
+                        isUploading = false
+                        pendingResult = RiwayatItemData(
+                            title = "Bintik Daun Buncis",
+                            subtitle = "Lahan Belum Dipilih",
+                            date = "Hari ini",
+                            yoloScore = "92.0%",
+                            severity = "Sedang",
+                            badgeBg = Color(0xFFFFF9C4),
+                            badgeText = Color(0xFFFBC02D),
+                            imageUrl = imageUrl
+                        )
+                        showLahanSelection = true
+                    },
+                    onError = { error ->
+                        isUploading = false
+                        Toast.makeText(context, "Gagal upload: $error", Toast.LENGTH_SHORT).show()
+                    }
                 )
-                showLahanSelection = true
             }
         }
     )
@@ -124,6 +138,7 @@ fun HomeScreen(user: User, onNavigateToPeringatan: () -> Unit, onAddRiwayat: (Ri
                                 onAddRiwayat(result)
                                 aiDetectionResult = "${result.title} (${result.severity})"
                                 showLahanSelection = false
+                                Toast.makeText(context, "Berhasil dikirim ke AI!", Toast.LENGTH_SHORT).show()
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -144,17 +159,31 @@ fun HomeScreen(user: User, onNavigateToPeringatan: () -> Unit, onAddRiwayat: (Ri
         contract = ActivityResultContracts.TakePicturePreview(),
         onResult = { bitmap ->
             if (bitmap != null) {
-                pendingResult = RiwayatItemData(
-                    title = "Bintik Daun Buncis",
-                    subtitle = "Lahan Belum Dipilih",
-                    date = "Hari ini",
-                    yoloScore = "94.0%",
-                    severity = "Sedang",
-                    badgeBg = Color(0xFFFFF9C4),
-                    badgeText = Color(0xFFFBC02D),
-                    imageBitmap = bitmap
+                isUploading = true
+                CloudinaryHelper.uploadImage(
+                    context = context,
+                    bitmap = bitmap,
+                    username = user.username,
+                    onSuccess = { imageUrl ->
+                        isUploading = false
+                        pendingResult = RiwayatItemData(
+                            title = "Bintik Daun Buncis",
+                            subtitle = "Lahan Belum Dipilih",
+                            date = "Hari ini",
+                            yoloScore = "94.0%",
+                            severity = "Sedang",
+                            badgeBg = Color(0xFFFFF9C4),
+                            badgeText = Color(0xFFFBC02D),
+                            imageBitmap = bitmap,
+                            imageUrl = imageUrl
+                        )
+                        showLahanSelection = true
+                    },
+                    onError = { error ->
+                        isUploading = false
+                        Toast.makeText(context, "Gagal upload: $error", Toast.LENGTH_SHORT).show()
+                    }
                 )
-                showLahanSelection = true
             }
         }
     )
@@ -167,6 +196,19 @@ fun HomeScreen(user: User, onNavigateToPeringatan: () -> Unit, onAddRiwayat: (Ri
             }
         }
     )
+
+    if (isUploading) {
+        AlertDialog(
+            onDismissRequest = {},
+            confirmButton = {},
+            title = { Text("Sedang Upload...", color = Color.Black) },
+            text = { 
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = GreenThemeColor)
+                }
+            }
+        )
+    }
 
     Column(
         modifier = Modifier

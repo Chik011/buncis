@@ -204,6 +204,7 @@ fun MainScreen(username: String, onLogout: () -> Unit) {
                         )
                         "Monitoring" -> MonitoringScreen(user = userProfile ?: User(username = username))
                         "Deteksi" -> DeteksiScreen(
+                            user = userProfile ?: User(username = username),
                             onAddRiwayat = { riwayatList.add(0, it) }
                         )
                         "Riwayat" -> RiwayatScreen(
