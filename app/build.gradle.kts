@@ -54,6 +54,10 @@ dependencies {
     implementation("com.google.firebase:firebase-firestore")
     // Cloudinary for Android
     implementation("com.cloudinary:cloudinary-android:3.0.2")
+    // HTTP Client untuk koneksi ke AI Backend
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // JSON Parser
+    implementation("com.google.code.gson:gson:2.11.0")
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

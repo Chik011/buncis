@@ -40,26 +40,45 @@ fun DeteksiScreen(user: User, onAddRiwayat: (RiwayatItemData) -> Unit) {
                     bitmap = bitmap,
                     username = user.username,
                     onSuccess = { imageUrl ->
-                        isAnalyzing = false
-                        // Simulate AI processing using the online URL
-                        onAddRiwayat(RiwayatItemData(
-                            title = "Deteksi YOLO (Online)", 
-                            subtitle = "Lahan 1", 
-                            date = "Baru saja", 
-                            yoloScore = "98.2%", 
-                            severity = "Sedang", 
-                            badgeBg = Color(0xFFFFF9C4), 
-                            badgeText = Color(0xFFFBC02D), 
-                            imageBitmap = bitmap,
-                            imageUrl = imageUrl
-                        ))
-                        Toast.makeText(context, "Upload Berhasil & Deteksi Selesai!", Toast.LENGTH_SHORT).show()
+                        ApiService.predictImage(
+                            bitmap = bitmap,
+                            onSuccess = { result ->
+                                isAnalyzing = false
+                                val riwayatItem = ApiService.getRiwayatFromPrediction(
+                                    result = result,
+                                    subtitle = "Lahan 1",
+                                    bitmap = bitmap,
+                                    imageUrl = imageUrl
+                                )
+                                onAddRiwayat(riwayatItem)
+                                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                    Toast.makeText(context, "Upload Berhasil & Deteksi Selesai!", Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            onError = { error ->
+                                isAnalyzing = false
+                                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                    Toast.makeText(context, "Gagal deteksi AI: $error", Toast.LENGTH_LONG).show()
+                                }
+                            }
+                        )
                     },
                     onError = { error ->
                         isAnalyzing = false
                         Toast.makeText(context, "Gagal upload: $error", Toast.LENGTH_SHORT).show()
                     }
                 )
+            }
+        }
+    )
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+        onResult = { isGranted ->
+            if (isGranted) {
+                cameraLauncher.launch(null)
+            } else {
+                Toast.makeText(context, "Izin kamera ditolak", Toast.LENGTH_SHORT).show()
             }
         }
     )
@@ -99,7 +118,13 @@ fun DeteksiScreen(user: User, onAddRiwayat: (RiwayatItemData) -> Unit) {
             }
         } else {
             Button(
-                onClick = { cameraLauncher.launch(null) },
+                onClick = {
+                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                        cameraLauncher.launch(null)
+                    } else {
+                        permissionLauncher.launch(Manifest.permission.CAMERA)
+                    }
+                },
                 modifier = Modifier.fillMaxWidth().height(60.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = GreenThemeColor)

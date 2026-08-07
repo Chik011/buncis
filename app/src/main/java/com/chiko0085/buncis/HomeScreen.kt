@@ -93,18 +93,39 @@ fun HomeScreen(user: User, onNavigateToPeringatan: () -> Unit, onAddRiwayat: (Ri
                     uri = uri,
                     username = user.username,
                     onSuccess = { imageUrl ->
-                        isUploading = false
-                        pendingResult = RiwayatItemData(
-                            title = "Bintik Daun Buncis",
-                            subtitle = "Lahan Belum Dipilih",
-                            date = "Hari ini",
-                            yoloScore = "92.0%",
-                            severity = "Sedang",
-                            badgeBg = Color(0xFFFFF9C4),
-                            badgeText = Color(0xFFFBC02D),
-                            imageUrl = imageUrl
-                        )
-                        showLahanSelection = true
+                        try {
+                            val inputStream = context.contentResolver.openInputStream(uri)
+                            val bitmap = android.graphics.BitmapFactory.decodeStream(inputStream)
+                            if (bitmap != null) {
+                                ApiService.predictImage(
+                                    bitmap = bitmap,
+                                    onSuccess = { result ->
+                                        isUploading = false
+                                        pendingResult = ApiService.getRiwayatFromPrediction(
+                                            result = result,
+                                            subtitle = "Lahan Belum Dipilih",
+                                            bitmap = bitmap,
+                                            imageUrl = imageUrl
+                                        )
+                                        android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                            showLahanSelection = true
+                                        }
+                                    },
+                                    onError = { error ->
+                                        isUploading = false
+                                        android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                            Toast.makeText(context, "Gagal deteksi AI: $error", Toast.LENGTH_LONG).show()
+                                        }
+                                    }
+                                )
+                            } else {
+                                isUploading = false
+                                Toast.makeText(context, "Gagal memuat gambar galeri.", Toast.LENGTH_SHORT).show()
+                            }
+                        } catch (e: Exception) {
+                            isUploading = false
+                            Toast.makeText(context, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                        }
                     },
                     onError = { error ->
                         isUploading = false
@@ -165,19 +186,27 @@ fun HomeScreen(user: User, onNavigateToPeringatan: () -> Unit, onAddRiwayat: (Ri
                     bitmap = bitmap,
                     username = user.username,
                     onSuccess = { imageUrl ->
-                        isUploading = false
-                        pendingResult = RiwayatItemData(
-                            title = "Bintik Daun Buncis",
-                            subtitle = "Lahan Belum Dipilih",
-                            date = "Hari ini",
-                            yoloScore = "94.0%",
-                            severity = "Sedang",
-                            badgeBg = Color(0xFFFFF9C4),
-                            badgeText = Color(0xFFFBC02D),
-                            imageBitmap = bitmap,
-                            imageUrl = imageUrl
+                        ApiService.predictImage(
+                            bitmap = bitmap,
+                            onSuccess = { result ->
+                                isUploading = false
+                                pendingResult = ApiService.getRiwayatFromPrediction(
+                                    result = result,
+                                    subtitle = "Lahan Belum Dipilih",
+                                    bitmap = bitmap,
+                                    imageUrl = imageUrl
+                                )
+                                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                    showLahanSelection = true
+                                }
+                            },
+                            onError = { error ->
+                                isUploading = false
+                                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                    Toast.makeText(context, "Gagal deteksi AI: $error", Toast.LENGTH_LONG).show()
+                                }
+                            }
                         )
-                        showLahanSelection = true
                     },
                     onError = { error ->
                         isUploading = false
